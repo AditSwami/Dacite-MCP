@@ -1,5 +1,8 @@
 from mcp.server import MCPServer
 
+from Core.Logging.Logger import get_logger
+
+logger = get_logger()
 mcp = MCPServer("Demo")
 
 
