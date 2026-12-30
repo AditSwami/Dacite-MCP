@@ -3,9 +3,8 @@ from typing import Any
 
 import httpx2
 
-from Core.ErrorModel import ErrorModel
-from Core.Service.Exceptions.Exceptions import APIError, raise_for_error
-from Core.Service.Security.Auth.Auth import Auth
+from Core.Auth import Auth
+from Core.Errors import APIError, ErrorModel, raise_for_error
 
 
 class APIClient:
@@ -18,12 +17,6 @@ class APIClient:
 
     def post(self, path: str, body: dict | None = None, *, private: bool = True) -> Any:
         return self._request("POST", path, body, private=private)
-
-    def put(self, path: str, body: dict | None = None, *, private: bool = True) -> Any:
-        return self._request("PUT", path, body, private=private)
-
-    def delete(self, path: str, *, private: bool = True) -> Any:
-        return self._request("DELETE", path, private=private)
 
     def _request(self, method: str, path: str, body: dict | None = None, *, private: bool) -> Any:
         try:
