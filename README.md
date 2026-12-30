@@ -11,6 +11,13 @@ MCP server for Dacite (stdio).
       api.py      backend calls
     Health/
       tools.py
+    Inbox/
+      tools.py
+      api.py
+
+## Tools
+`check_health`, `list_goals`, `list_inbox`, `suggest_task`, `update_suggestion`, `dismiss_suggestion`.
+There is no accept tool on purpose: only the user turns a suggestion into a task.
 
 To add a feature, make a folder with `tools.py` and `api.py`, and register it in `app.py`.
 Add a `service.py` only when a tool has real logic.
