@@ -15,7 +15,7 @@ from pathlib import Path
 LOGGER_NAME = "dacite_mcp"
 # The SDK logs exceptions raised in tools and resources on loggers under this one.
 SDK_LOGGER_NAME = "mcp"
-LOG_DIR = Path(__file__).resolve().parents[2] / "logs"
+LOG_DIR = Path(__file__).resolve().parents[3] / "logs"
 LOG_FILE = LOG_DIR / "errors.log"
 
 # Fields callers may pass with `extra={...}`; they are copied into the JSON line.
