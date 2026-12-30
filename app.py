@@ -1,4 +1,6 @@
 """Entry point: builds each layer once, plugs the features into the server and runs it."""
+import sys
+
 import httpx2
 from mcp.server import MCPServer
 
@@ -27,4 +29,9 @@ def create_server(config: Config) -> MCPServer:
 
 
 if __name__ == "__main__":
-    create_server(load_config()).run(transport="stdio")
+    server = create_server(load_config())
+    if "--http" in sys.argv:
+        # No login of its own: it listens on this computer only. Don't expose it.
+        server.run(transport="streamable-http", host="127.0.0.1", port=8001)
+    else:
+        server.run(transport="stdio")

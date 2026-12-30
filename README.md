@@ -26,3 +26,8 @@ Add a `service.py` only when a tool has real logic.
 Put `BASE_URL` and `REFRESH_TOKEN` in `.env.development` (ignored by Git), start the backend, then:
 
     npx @modelcontextprotocol/inspector .venv/bin/python app.py
+
+## Run over HTTP (this computer only)
+
+    .venv/bin/python app.py --http
+    claude mcp add --transport http dacite http://127.0.0.1:8001/mcp
