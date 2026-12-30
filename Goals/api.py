@@ -1,10 +1,10 @@
 """Backend endpoints for goals."""
 from typing import Any
 
-from Core.Service.APIClient import APIClient
+from Core.APIClient import APIClient
 
 
-class GoalsRepo:
+class GoalsAPI:
     def __init__(self, client: APIClient) -> None:
         self._client = client
 

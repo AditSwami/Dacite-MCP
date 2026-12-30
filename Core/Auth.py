@@ -1,8 +1,7 @@
 """Turns the refresh token into access tokens and builds the Authorization header."""
 import httpx2
 
-from Core.ErrorModel import ErrorModel
-from Core.Service.Exceptions.Exceptions import APIError, raise_for_error
+from Core.Errors import APIError, ErrorModel, raise_for_error
 
 
 class Auth:

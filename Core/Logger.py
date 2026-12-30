@@ -7,7 +7,6 @@ protocol messages. Get the logger anywhere with `get_logger()`.
 import datetime
 import json
 import logging
-import threading
 import traceback
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
@@ -15,7 +14,7 @@ from pathlib import Path
 LOGGER_NAME = "dacite_mcp"
 # The SDK logs exceptions raised in tools and resources on loggers under this one.
 SDK_LOGGER_NAME = "mcp"
-LOG_DIR = Path(__file__).resolve().parents[3] / "logs"
+LOG_DIR = Path(__file__).resolve().parents[1] / "logs"
 LOG_FILE = LOG_DIR / "errors.log"
 
 # Fields callers may pass with `extra={...}`; they are copied into the JSON line.
@@ -42,46 +41,22 @@ class JsonFormatter(logging.Formatter):
         return json.dumps(entry, default=str)
 
 
-class AppLogger:
-    """Singleton holder of the server's configured `logging.Logger`."""
-
-    _instance: "AppLogger | None" = None
-    _logger: logging.Logger
-
-    _lock = threading.Lock()
-
-    def __new__(cls) -> "AppLogger":
-        if cls._instance is None:
-            with cls._lock:
-                if cls._instance is None:
-                    instance = super().__new__(cls)
-                    instance._logger = instance._build()
-                    cls._instance = instance
-        return cls._instance
-
-    @staticmethod
-    def _build() -> logging.Logger:
-        logger = logging.getLogger(LOGGER_NAME)
-        logger.setLevel(logging.ERROR)
-        logger.propagate = False
-
-        LOG_DIR.mkdir(parents=True, exist_ok=True)
-        file_handler = RotatingFileHandler(
-            LOG_FILE, maxBytes=5 * 1024 * 1024, backupCount=5, encoding="utf-8"
-        )
-        file_handler.setLevel(logging.ERROR)
-        file_handler.setFormatter(JsonFormatter())
-
-        logger.addHandler(file_handler)
-        # The SDK's level and propagation stay as they are, so stderr still works.
-        logging.getLogger(SDK_LOGGER_NAME).addHandler(file_handler)
-        return logger
-
-    @property
-    def logger(self) -> logging.Logger:
-        return self._logger
-
-
 def get_logger() -> logging.Logger:
-    """The server's single error logger (built on first call)."""
-    return AppLogger().logger
+    """The server's error logger. The first call attaches the log file."""
+    logger = logging.getLogger(LOGGER_NAME)
+    if logger.handlers:
+        return logger
+    logger.setLevel(logging.ERROR)
+    logger.propagate = False
+
+    LOG_DIR.mkdir(parents=True, exist_ok=True)
+    file_handler = RotatingFileHandler(
+        LOG_FILE, maxBytes=5 * 1024 * 1024, backupCount=5, encoding="utf-8"
+    )
+    file_handler.setLevel(logging.ERROR)
+    file_handler.setFormatter(JsonFormatter())
+
+    logger.addHandler(file_handler)
+    # The SDK's level and propagation stay as they are, so stderr still works.
+    logging.getLogger(SDK_LOGGER_NAME).addHandler(file_handler)
+    return logger

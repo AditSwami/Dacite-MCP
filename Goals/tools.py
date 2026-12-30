@@ -3,13 +3,13 @@ from typing import Any
 
 from mcp.server import MCPServer
 
-from Core.Service.Exceptions.Exceptions import resource_errors
-from Goals.Service.Service import GoalsService
+from Core.Errors import resource_errors
+from Goals.api import GoalsAPI
 
 
-def register(mcp: MCPServer, service: GoalsService) -> None:
+def register(mcp: MCPServer, api: GoalsAPI) -> None:
     @mcp.resource("users://all-goals")
     @resource_errors
     def get_goals() -> list[dict[str, Any]]:
         """The signed-in user's goals."""
-        return service.get_goals()
+        return api.get_all()

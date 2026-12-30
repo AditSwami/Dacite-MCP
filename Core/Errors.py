@@ -1,4 +1,4 @@
-"""Backend failures as one exception, and how Routes hand them to the client as JSON."""
+"""The error shape sent to the client, and how backend failures become it."""
 from collections.abc import Callable
 from functools import wraps
 from typing import Any
@@ -6,8 +6,29 @@ from typing import Any
 import httpx2
 from mcp import MCPError
 from mcp_types import INTERNAL_ERROR, CallToolResult, TextContent
+from pydantic import BaseModel
 
-from Core.ErrorModel import ErrorModel
+
+class ErrorDetail(BaseModel):
+    field: str
+    message: str
+
+
+class ErrorModel(BaseModel):
+    code: str
+    message: str
+    status_code: int | None = None  # None when the backend never answered
+    details: list[ErrorDetail] | None = None
+
+    @classmethod
+    def from_response(cls, status_code: int, body: Any) -> "ErrorModel":
+        """Map `{"error": {code, message, details}}`, or FastAPI's `{"detail": ...}`."""
+        body = body if isinstance(body, dict) else {}
+        if isinstance(body.get("error"), dict):
+            return cls(status_code=status_code, **body["error"])
+        # Unknown routes and wrong methods use FastAPI's own shape.
+        message = str(body.get("detail") or "The backend returned an error")
+        return cls(code="http_error", message=message, status_code=status_code)
 
 
 class APIError(Exception):
