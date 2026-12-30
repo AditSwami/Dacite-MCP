@@ -4,11 +4,13 @@ from mcp.server import MCPServer
 
 import Goals.tools as goals_tools
 import Health.tools as health_tools
+import Inbox.tools as inbox_tools
 from Core.APIClient import APIClient
 from Core.Auth import Auth
 from Core.Config import Config, load_config
 from Core.Logger import get_logger
 from Goals.api import GoalsAPI
+from Inbox.api import InboxAPI
 
 
 def create_server(config: Config) -> MCPServer:
@@ -20,6 +22,7 @@ def create_server(config: Config) -> MCPServer:
 
     health_tools.register(mcp, client)
     goals_tools.register(mcp, GoalsAPI(client))
+    inbox_tools.register(mcp, InboxAPI(client))
     return mcp
 
 

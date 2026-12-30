@@ -18,6 +18,12 @@ class APIClient:
     def post(self, path: str, body: dict | None = None, *, private: bool = True) -> Any:
         return self._request("POST", path, body, private=private)
 
+    def put(self, path: str, body: dict | None = None, *, private: bool = True) -> Any:
+        return self._request("PUT", path, body, private=private)
+
+    def delete(self, path: str, *, private: bool = True) -> Any:
+        return self._request("DELETE", path, private=private)
+
     def _request(self, method: str, path: str, body: dict | None = None, *, private: bool) -> Any:
         try:
             res = self._send(method, path, body, private)
