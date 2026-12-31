@@ -17,6 +17,7 @@ class Config:
     user_id: str  # stdio only: who the server acts as
     authkit_url: str  # HTTP only: who signs users in
     mcp_url: str  # HTTP only: this server's public address
+    host: str
 
 
 def load_config() -> Config:
@@ -30,4 +31,5 @@ def load_config() -> Config:
         user_id=os.getenv("DACITE_UID", ""),
         authkit_url=domain,
         mcp_url=os.getenv("MCP_URL", "http://127.0.0.1:8001/mcp"),
+        host=os.getenv("MCP_HOST", "127.0.0.1")
     )

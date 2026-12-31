@@ -1,0 +1,6 @@
+.env*
+*.pem
+.venv/
+.git
+logs/
+**/__pycache__/

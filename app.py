@@ -53,9 +53,10 @@ def _signed_in_user() -> str | None:
 
 if __name__ == "__main__":
     http = "--http" in sys.argv
-    server = create_server(load_config(), http=http)
+    config = load_config()
+    server = create_server(config, http=http)
     if http:
-        # Listens on this computer only. Stateless, so no request inherits another's user.
-        server.run(transport="streamable-http", host="127.0.0.1", port=8001, stateless_http=True)
+        # Local only unless MCP_HOST says otherwise. Stateless, so no request inherits another's user.
+        server.run(transport="streamable-http", host=config.host, port=8001, stateless_http=True)
     else:
         server.run(transport="stdio")
