@@ -30,7 +30,7 @@ def create_server(config: Config, *, http: bool = False) -> MCPServer:
             raise SystemExit("AUTHKIT_DOMAIN is not set, so HTTP requests can't be checked.")
         login = {
             "token_verifier": WorkOSVerifier(config.authkit_url, config.mcp_url),
-            "auth": AuthSettings(issuer_url=config.authkit_url, resource_server_url=config.mcp_url),
+            "auth": AuthSettings(issuer_url=config.authkit_url, resource_server_url=config.mcp_url), # type: ignore
         }
         user_id = _signed_in_user
     mcp = MCPServer("Dacite", version="0.0.0", subscriptions=False, **login)
