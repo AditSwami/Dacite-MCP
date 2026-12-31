@@ -12,7 +12,7 @@ from Core.Errors import APIError, ErrorModel, tool_errors
 from Inbox.api import InboxAPI
 
 SuggestionId = Annotated[int, Field(description="id of the suggestion, from list_inbox")]
-Title = Annotated[str, Field(min_length=1, max_length=50, description="Short action, e.g. 'Draft the intro'")]
+Title = Annotated[str, Field(min_length=1, max_length=50, description="Short action, e.g. 'Draft the intro'. Make sure task isn't something suggested before for this goal by checking previous tasks.")]
 Description = Annotated[str, Field(description="Why this task helps the goal")]
 Deadline = Annotated[AwareDatetime, Field(description="Due date and time with a timezone")]
 
