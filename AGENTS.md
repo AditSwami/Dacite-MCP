@@ -27,7 +27,8 @@ Folders are Capitalized. No `__init__.py`.
 app.py          entry point: create_server, stdio or HTTP
 Core/
   APIClient.py  the only place that sends API requests
-  Auth.py       refresh token → access token
+  Auth.py       signs the backend token for the current user
+  Verifier.py   checks the WorkOS token on HTTP requests
   Config.py     settings
   Errors.py     error shape and error decorators
   Logger.py     error log
@@ -75,10 +76,12 @@ def list_goals() -> Any:
 ## Backend, auth and config
 - All requests go through `APIClient`: `get`, `post`, `put`, `delete`. Paths have no leading slash and match the
   backend's exact case (`goals/getall`, `inbox/getAll`). `private=False` only for endpoints without login.
-- `Auth` swaps `REFRESH_TOKEN` for an access token (`users/get`) and keeps it in memory; the client retries once
-  on a 401. Tools never touch tokens.
+- `Auth` signs a 5-minute RS256 token (`aud: "mcp"`) on every call with `mcp_private.pem`. Over stdio it is for
+  `DACITE_UID`; over HTTP it is for the user in the request's WorkOS token, checked by `Verifier`. The backend
+  lets MCP tokens use only some routes, so a new endpoint must be opened there with `allow(...)`. Tools never touch tokens.
 - Settings are read once in `Core/Config.py` from the environment or `.env.development`:
-  `BASE_URL` (default `http://127.0.0.1:8000`) and `REFRESH_TOKEN`.
+  `BASE_URL` (default `http://127.0.0.1:8000`), `DACITE_UID`, `AUTHKIT_DOMAIN`, `MCP_URL` and
+  `MCP_PRIVATE_KEY_FILE`.
   Add a new setting to `Config`; never call `os.getenv` elsewhere. Never print, log or commit a token.
 - **Backend truth** is `../Dacite`, next to Adit's main checkout (not inside a worktree):
   - endpoints: `<Feature>/Routes/Routes.py`
@@ -118,8 +121,8 @@ npx --yes @modelcontextprotocol/inspector --cli .venv/bin/python app.py --method
 ```
 - A new worktree has neither `.venv` nor `.env.development` (both ignored by Git): create the venv there, and
   ask Adit for the settings rather than copying or printing a token.
-- Listing tools needs no backend or token; calling them needs the backend running and `REFRESH_TOKEN`.
-- HTTP mode has no login: never bind it beyond `127.0.0.1`.
+- Listing tools needs no backend or token; calling them needs the backend running, `mcp_private.pem` and `DACITE_UID`.
+- HTTP mode requires a WorkOS login (`AUTHKIT_DOMAIN`). It listens on `127.0.0.1` until hosting is set up.
 - **There are no automated tests, so test end to end:** call each changed tool through a real MCP client against
   the real backend, including its error cases (unknown id, bad input, backend down).
 - Every tool that writes (today `suggest_task`, `update_suggestion`, `dismiss_suggestion`) runs only against a backend with a
