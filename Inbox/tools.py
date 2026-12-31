@@ -34,6 +34,8 @@ def register(mcp: MCPServer, api: InboxAPI) -> None:
     ) -> Any:
         """Suggest a task for one of the user's goals.
 
+        First check list_current_tasks, list_completed_tasks and list_inbox, so you don't repeat one.
+
         It goes to the user's inbox, where they accept or dismiss it.
         The inbox holds at most 10, so suggest only what matters.
         Make sure the task you are suggesting hasn't been done previously by checking the logs of the current goal.

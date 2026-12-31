@@ -14,9 +14,12 @@ MCP server for Dacite (stdio).
     Inbox/
       tools.py
       api.py
+    Tasks/
+      tools.py
+      api.py
 
 ## Tools
-`check_health`, `list_goals`, `list_inbox`, `suggest_task`, `update_suggestion`, `dismiss_suggestion`.
+`check_health`, `list_goals`, `list_current_tasks`, `list_completed_tasks`, `list_inbox`, `suggest_task`, `update_suggestion`, `dismiss_suggestion`.
 There is no accept tool on purpose: only the user turns a suggestion into a task.
 
 To add a feature, make a folder with `tools.py` and `api.py`, and register it in `app.py`.
