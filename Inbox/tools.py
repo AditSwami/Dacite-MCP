@@ -12,7 +12,7 @@ from Core.Errors import APIError, ErrorModel, tool_errors
 from Inbox.api import InboxAPI
 
 SuggestionId = Annotated[int, Field(description="id of the suggestion, from list_inbox")]
-Title = Annotated[str, Field(min_length=1, max_length=50, description="Short action, e.g. 'Draft the intro'. Make sure task isn't something suggested before for this goal by checking previous tasks.")]
+Title = Annotated[str, Field(min_length=1, max_length=50, description="Short action, e.g. 'Draft the intro'")]
 Description = Annotated[str, Field(description="Why this task helps the goal")]
 Deadline = Annotated[AwareDatetime, Field(description="Due date and time with a timezone")]
 
@@ -36,6 +36,7 @@ def register(mcp: MCPServer, api: InboxAPI) -> None:
 
         It goes to the user's inbox, where they accept or dismiss it.
         The inbox holds at most 10, so suggest only what matters.
+        Make sure the task you are suggesting hasn't been done previously by checking the logs of the current goal.
         """
         return api.create(
             {"gid": goal_id, "title": title, "description": description, "deadline": deadline.isoformat()}
