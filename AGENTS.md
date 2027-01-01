@@ -129,8 +129,8 @@ npx --yes @modelcontextprotocol/inspector --cli .venv/bin/python app.py --method
   throwaway database, never Adit's real goals, tasks or inbox.
 
 ## How agents work here
-- **Roles:** Opus plans, decides and reviews, and never writes code. Sonnet writes all code. Haiku does everything
-  it can: searching, running tests and builds, filing issues. Keep token use low.
+- **Roles:** Opus plans, decides and reviews, and never writes code. Codex agents do all subagent work: writing code,
+  searching, running tests and builds, filing issues. Keep Claude token use low.
 - **MCP only:** never mix backend, UI and MCP work in one thread.
 - One branch per feature or bug, from `main`. Test end to end, then open a PR.
   Adit reviews and merges; never merge or push to `main`.
