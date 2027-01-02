@@ -39,6 +39,7 @@ def register(mcp: MCPServer, api: InboxAPI) -> None:
         It goes to the user's inbox, where they accept or dismiss it.
         The inbox holds at most 10, so suggest only what matters.
         Make sure the task you are suggesting hasn't been done previously by checking the logs of the current goal.
+        The tasks are meant to be so small that a user doesn't have to then break it down further in order to complete it. Never make tasks seem like another hastle.
         """
         return api.create(
             {"gid": goal_id, "title": title, "description": description, "deadline": deadline.isoformat()}
