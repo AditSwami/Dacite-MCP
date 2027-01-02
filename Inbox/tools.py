@@ -12,8 +12,8 @@ from Core.Errors import APIError, ErrorModel, tool_errors
 from Inbox.api import InboxAPI
 
 SuggestionId = Annotated[int, Field(description="id of the suggestion, from list_inbox")]
-Title = Annotated[str, Field(min_length=1, max_length=50, description="Short action, e.g. 'Draft the intro'")]
-Description = Annotated[str, Field(description="Why this task helps the goal")]
+Title = Annotated[str, Field(min_length=1, max_length=50, description="Short action, e.g. 'Draft the intro'. Make sure task is less then 60 minutes")]
+Description = Annotated[str, Field(description="Why this task helps the goal. Describe what done looks like")]
 Deadline = Annotated[AwareDatetime, Field(description="Due date and time with a timezone")]
 
 
@@ -40,6 +40,7 @@ def register(mcp: MCPServer, api: InboxAPI) -> None:
         The inbox holds at most 10, so suggest only what matters.
         Make sure the task you are suggesting hasn't been done previously by checking the logs of the current goal.
         The tasks are meant to be so small that a user doesn't have to then break it down further in order to complete it. Never make tasks seem like another hastle.
+        Each task must be one action, finishable in one sitting of 60 minutes or less. If the user asks for something bigger, even as "a task", split it and suggest each piece separately. Bad: "Create CI/CD pipeline with all tests". Good: "Run one inbox test in GitHub Actions".
         """
         return api.create(
             {"gid": goal_id, "title": title, "description": description, "deadline": deadline.isoformat()}
